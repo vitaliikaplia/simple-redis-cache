@@ -3,7 +3,7 @@ Contributors: vitaliikaplia
 Tags: redis, object cache, page cache, performance
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 0.11.0
+Stable tag: 0.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ There is no file-based cache, minification, or scheduled/background preload. CDN
 
 On WordPress 6.9 and newer the plugin registers three abilities through the WordPress Abilities API, so AI agents connected through Simple MCP 2.7+ or the WordPress MCP Adapter can use them as tools: `simple-redis-cache/status` (read-only state of Redis, both layers, the invalidation and Cloudflare settings, outage markers and the background cleanup; never a credential), `simple-redis-cache/flush` (clear the page cache, the object cache with database transients, or both, like the buttons on the Status tab) and `simple-redis-cache/flush-post` (clear one published post with its translations, optionally with its term archives and listing pages, and the same addresses at Cloudflare). The first two need `manage_options`, the third the right to edit that post; the agent acts as the user who owns the MCP key or connection. In Simple MCP the tools appear once the role has the "Інструменти плагінів і теми" (plugin and theme tools) row enabled in the role permissions matrix under Settings → Simple MCP; on sites that updated Simple MCP from a version before 2.7.1 that row starts disabled for every role.
 
-Clearing a layer only switches its generation, so the old entries used to stay in Redis until their TTL. A WP-Cron event now removes them in the background: shortly after every purge, and hourly, it walks the keyspace with `SCAN` in bounded steps of at most 5 seconds and unlinks only keys of this site's prefix whose page or object generation is no longer current. `wp simple-redis-cache cleanup` runs the same sweep to completion. The Status tab shows the last pass.
+Clearing a layer only switches its generation, so the old entries used to stay in Redis until their TTL. A WP-Cron event now removes them in the background: shortly after every purge, and hourly, it walks the keyspace with `SCAN` in bounded steps of at most 5 seconds and unlinks only keys of this site's prefix whose page or object generation is no longer current. `wp simple-redis-cache cleanup` runs the same sweep to completion. The Status tab shows the last pass. Where WP-Cron does not run — `DISABLE_WP_CRON` without a system cron job — the event is overdue after an hour; from then on the end of an admin or REST request runs one step of at most a second, at most every 10 minutes, front-end visitors never wait for it, and the Status tab and the status tool warn and suggest a system cron job running `wp cron event run --due-now`.
 
 Connection settings are configured in the WordPress admin. A non-empty `WP_CACHE_KEY_SALT`, when defined in `wp-config.php`, is preserved byte-for-byte as the base prefix for every Redis key created by this plugin. A missing or empty value uses the generated per-site fallback prefix.
 
@@ -112,6 +112,10 @@ because another WordPress cache may use it.
 * A copied or moved site recognizes a generated configuration or saved settings written by another installation (the real path of `wp-content`, the database name and the table prefix — the same for the web and WP-CLI), keeps both drop-ins inert and leaves the original's Redis namespace untouched, then derives its own key prefix and page secret on the next administrator request. The copied Cloudflare zone ID and token are removed, so the copy cannot purge the original's zone. With `WP_CACHE_KEY_SALT` set the prefix stays shared, so both cache layers are turned off on the copy until an administrator changes the salt or confirms by enabling them again. Moving `wp-content` to another directory counts as a move, so caching resumes only after the next administrator visit. On macOS and Windows the path is compared in its on-disk spelling, so WP-CLI run with `--path` in another letter case is not mistaken for a copy. A copy that cannot write its new configuration retries on every administrator request but reports the failure at most once an hour.
 
 == Changelog ==
+
+= 0.12.0 =
+* Redis memory: on sites where WP-Cron does not run, typically `DISABLE_WP_CRON` without a system cron job, the background removal of old cache generations never ran. Once its event is more than an hour overdue, the end of an admin or REST request (an editor, an AI agent, the dashboard's heartbeat) now runs one step of at most a second, at most every 10 minutes; front-end visitors never wait for it.
+* The Status tab and the `simple-redis-cache/status` tool now warn when WP-Cron has not run the cleanup, say whether `DISABLE_WP_CRON` is set, and suggest a system cron job or `wp simple-redis-cache cleanup`. The tool also reports `wp_cron_disabled`.
 
 = 0.11.0 =
 * Fixed: since 0.8.0, saving a published post from the editor, the REST API, cron or WP-CLI stopped its own cache invalidation with a fatal "Class Simple_Redis_Cache_Page_Capture not found" at the end of the request whenever listing-page invalidation was on (the default). The post, its term archives, the listing pages and their Cloudflare addresses then stayed cached until their TTL; the save itself was not affected. The `simple-redis-cache/flush-post` tool failed the same way with `related` set to true. The listing-page token now lives in a class the plugin always loads.

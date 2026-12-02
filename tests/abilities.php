@@ -121,6 +121,10 @@ final class Simple_Redis_Cache_Cleanup {
 	public static function state( Redis $client, array $config ): array {
 		return array();
 	}
+
+	public static function cron_warning(): ?string {
+		return $GLOBALS['src_test_cron_warning'] ?? null;
+	}
 }
 
 final class Simple_Redis_Cache_Page_Invalidator {
@@ -253,6 +257,10 @@ $assert( true === $state['page_cache']['invalidation']['post_on_update'] && 'off
 $assert( true === $state['cloudflare']['configured'] && true === $state['cloudflare']['purge_on_clear_page'], 'The status does not report the Cloudflare purge settings.' );
 $assert( ! str_contains( (string) json_encode( $state ), 'secret-token-value' ), 'The status leaks the Cloudflare API token.' );
 $assert( isset( $state['cleanup']['next_run'] ) && ! isset( $state['copied_site'] ), 'The status lacks the background cleanup state, or claims a copied site.' );
+$assert( null === $state['cleanup']['warning'] && false === $state['cleanup']['wp_cron_disabled'], 'The status warns about the cleanup while WP-Cron keeps up.' );
+$GLOBALS['src_test_cron_warning'] = 'WP-Cron has not run the background cleanup since 2026-11-16.';
+$assert( $GLOBALS['src_test_cron_warning'] === ( $status['execute_callback'] )()['cleanup']['warning'], 'The status does not pass on the warning that WP-Cron is not running the cleanup.' );
+unset( $GLOBALS['src_test_cron_warning'] );
 Simple_Redis_Cache_Redis::$up       = false;
 Simple_Redis_Cache_Config::$foreign = true;
 $state = ( $status['execute_callback'] )();

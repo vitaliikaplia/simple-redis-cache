@@ -5,9 +5,10 @@
  * Clearing a cache layer only bumps its generation counter, so the payloads of
  * the previous generation stay in Redis until their TTL — up to 30 days for
  * pages. On a shared Redis that memory is taken from every other site. This
- * sweeper walks the keyspace with SCAN (never KEYS), in bounded WP-Cron runs,
- * and unlinks only keys of this site's prefix whose page or object generation
- * is no longer current.
+ * sweeper walks the keyspace with SCAN (never KEYS), in bounded WP-Cron runs —
+ * or, where WP-Cron does not run, in short steps at the end of admin and REST
+ * requests — and unlinks only keys of this site's prefix whose page or object
+ * generation is no longer current.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,10 +30,23 @@ final class Simple_Redis_Cache_Cleanup {
 	/** Delay of the follow-up run after a purge or an unfinished pass. */
 	private const FOLLOW_UP_DELAY = 60;
 
+	/** Seconds past its time after which the event counts as WP-Cron not running. */
+	private const OVERDUE_AFTER = 3600;
+
+	/** Wall-clock budget of one step run at the end of an admin or REST request. */
+	private const FALLBACK_BUDGET = 1.0;
+
+	/** At most one such step per this many seconds, site-wide. */
+	private const FALLBACK_INTERVAL = 600;
+
+	public const FALLBACK_TRANSIENT = 'simple_redis_cache_cleanup_fallback';
+
 	public static function init(): void {
 		add_action( self::HOOK, array( self::class, 'run' ) );
 		// Activation does not run on updates, so existing sites get the event here.
 		add_action( 'admin_init', array( self::class, 'ensure_scheduled' ) );
+		// Without a working WP-Cron (DISABLE_WP_CRON and no system cron) the event never runs.
+		add_action( 'shutdown', array( self::class, 'maybe_run_fallback' ), PHP_INT_MAX );
 
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
 			WP_CLI::add_command( 'simple-redis-cache cleanup', array( self::class, 'cli_cleanup' ) );
@@ -55,6 +69,62 @@ final class Simple_Redis_Cache_Cleanup {
 
 	public static function unschedule(): void {
 		wp_clear_scheduled_hook( self::HOOK );
+		delete_transient( self::FALLBACK_TRANSIENT );
+	}
+
+	/**
+	 * When the cleanup event is overdue, WP-Cron is not running on this site —
+	 * typically DISABLE_WP_CRON without a system cron job. Then the end of an admin
+	 * or REST request, which a person or an agent is already waiting on anyway,
+	 * runs one short step instead, at most once every ten minutes. Front-end
+	 * requests never do: visitors must not pay for it.
+	 */
+	public static function maybe_run_fallback(): void {
+		if (
+			( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) ||
+			( defined( 'WP_CLI' ) && WP_CLI ) ||
+			! ( ( function_exists( 'is_admin' ) && is_admin() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) ||
+			null === self::overdue_since()
+		) {
+			return;
+		}
+
+		if ( false !== get_transient( self::FALLBACK_TRANSIENT ) ) {
+			return;
+		}
+		set_transient( self::FALLBACK_TRANSIENT, time(), self::FALLBACK_INTERVAL );
+
+		self::run_once( self::FALLBACK_BUDGET );
+	}
+
+	/**
+	 * When the scheduled cleanup should have run, if that is more than an hour
+	 * ago; null while WP-Cron keeps up or no event is scheduled.
+	 */
+	public static function overdue_since( ?int $now = null ): ?int {
+		$next = function_exists( 'wp_next_scheduled' ) ? wp_next_scheduled( self::HOOK ) : false;
+		if ( ! is_int( $next ) || $next <= 0 ) {
+			return null;
+		}
+
+		return $next < ( $now ?? time() ) - self::OVERDUE_AFTER ? $next : null;
+	}
+
+	/** A warning for the Status tab and the status tool while WP-Cron does not run the cleanup. */
+	public static function cron_warning( ?int $now = null ): ?string {
+		$since = self::overdue_since( $now );
+		if ( null === $since ) {
+			return null;
+		}
+
+		$disabled = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+
+		return sprintf(
+			/* translators: 1: date and time, 2: why WP-Cron does not run. */
+			__( 'WP-Cron has not run the background cleanup since %1$s%2$s. Until it does, admin and REST requests run it in short steps at most every 10 minutes, and front-end visitors are never slowed down. For a steady schedule add a system cron job that runs `wp cron event run --due-now` every few minutes, or run `wp simple-redis-cache cleanup` by hand.', 'simple-redis-cache' ),
+			function_exists( 'wp_date' ) ? (string) wp_date( 'Y-m-d H:i', $since ) : gmdate( 'Y-m-d H:i', $since ),
+			$disabled ? __( ' (DISABLE_WP_CRON is set in wp-config.php)', 'simple-redis-cache' ) : ''
+		);
 	}
 
 	/** WP-Cron entry point: one budgeted step of the current pass. */

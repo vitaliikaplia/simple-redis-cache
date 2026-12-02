@@ -774,6 +774,10 @@ final class Simple_Redis_Cache_Admin {
 		}
 
 		echo implode( '<br>', array_map( 'esc_html', $lines ) );
+		$warning = Simple_Redis_Cache_Cleanup::cron_warning();
+		if ( null !== $warning ) {
+			echo '<br><span class="notice-warning">' . esc_html( $warning ) . '</span>';
+		}
 	}
 
 	/**

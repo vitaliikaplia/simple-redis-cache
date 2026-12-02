@@ -322,6 +322,8 @@ final class Simple_Redis_Cache_Abilities {
 			'keys_removed_last_pass' => isset( $state['last_deleted'] ) ? (int) $state['last_deleted'] : null,
 			'error'                 => '' !== (string) ( $state['error'] ?? '' ) ? (string) $state['error'] : null,
 			'next_run'              => ( $next = wp_next_scheduled( Simple_Redis_Cache_Cleanup::HOOK ) ) ? gmdate( 'c', (int) $next ) : null,
+			'wp_cron_disabled'      => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
+			'warning'               => Simple_Redis_Cache_Cleanup::cron_warning(),
 		);
 	}
 
