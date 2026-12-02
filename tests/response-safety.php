@@ -100,6 +100,8 @@ final class Simple_Redis_Cache_Advanced_Cache_Loader {
 	}
 }
 
+// The page-cache drop-in loads the early config before the capture, as here.
+require_once $plugin_dir . '/includes/class-simple-redis-cache-early-config.php';
 require_once $plugin_dir . '/includes/class-simple-redis-cache-page-capture.php';
 
 $capture_class = new ReflectionClass( Simple_Redis_Cache_Page_Capture::class );

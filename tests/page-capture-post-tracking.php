@@ -50,6 +50,8 @@ function is_taxonomy_viewable( object $taxonomy ): bool {
 	return ! empty( $taxonomy->publicly_queryable );
 }
 
+// The page-cache drop-in loads the early config before the capture, as here.
+require_once dirname( __DIR__ ) . '/includes/class-simple-redis-cache-early-config.php';
 require_once dirname( __DIR__ ) . '/includes/class-simple-redis-cache-page-capture.php';
 
 $reflection = new ReflectionClass( Simple_Redis_Cache_Page_Capture::class );

@@ -8,8 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Simple_Redis_Cache_Page_Capture {
-	/** The token shared by every listing page: home, generic archives, search, 404. */
-	public const LISTING_RESOURCE_ID = 1;
+	/** The token shared by every listing page; kept as an alias for callers of 0.8–0.10. */
+	public const LISTING_RESOURCE_ID = Simple_Redis_Cache_Early_Config::LISTING_RESOURCE_ID;
 
 	/** A stored payload larger than this is not worth the Redis memory. */
 	private const MAX_PAYLOAD_BYTES = 2097152;

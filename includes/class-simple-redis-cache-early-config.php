@@ -28,6 +28,15 @@ final class Simple_Redis_Cache_Early_Config {
 	public const PAGE_PAYLOAD_PREFIX = "SRCP4\0";
 
 	/**
+	 * Content-version resource shared by every listing page: home, posts page,
+	 * generic archives, search and 404. It lives here because both runtimes need
+	 * it: the page capture, which only the page-cache drop-in loads, binds pages to
+	 * it, and the invalidator bumps it in admin, REST, cron and WP-CLI requests,
+	 * where the capture class is never loaded.
+	 */
+	public const LISTING_RESOURCE_ID = 1;
+
+	/**
 	 * Seconds a cache-warming token stays valid. The warming screen renews its
 	 * token before this runs out, and the server-side fallback mints one per request.
 	 */

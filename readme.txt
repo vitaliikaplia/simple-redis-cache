@@ -3,7 +3,7 @@ Contributors: vitaliikaplia
 Tags: redis, object cache, page cache, performance
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 0.10.0
+Stable tag: 0.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,10 @@ because another WordPress cache may use it.
 * A copied or moved site recognizes a generated configuration or saved settings written by another installation (the real path of `wp-content`, the database name and the table prefix — the same for the web and WP-CLI), keeps both drop-ins inert and leaves the original's Redis namespace untouched, then derives its own key prefix and page secret on the next administrator request. The copied Cloudflare zone ID and token are removed, so the copy cannot purge the original's zone. With `WP_CACHE_KEY_SALT` set the prefix stays shared, so both cache layers are turned off on the copy until an administrator changes the salt or confirms by enabling them again. Moving `wp-content` to another directory counts as a move, so caching resumes only after the next administrator visit. On macOS and Windows the path is compared in its on-disk spelling, so WP-CLI run with `--path` in another letter case is not mistaken for a copy. A copy that cannot write its new configuration retries on every administrator request but reports the failure at most once an hour.
 
 == Changelog ==
+
+= 0.11.0 =
+* Fixed: since 0.8.0, saving a published post from the editor, the REST API, cron or WP-CLI stopped its own cache invalidation with a fatal "Class Simple_Redis_Cache_Page_Capture not found" at the end of the request whenever listing-page invalidation was on (the default). The post, its term archives, the listing pages and their Cloudflare addresses then stayed cached until their TTL; the save itself was not affected. The `simple-redis-cache/flush-post` tool failed the same way with `related` set to true. The listing-page token now lives in a class the plugin always loads.
+* A new test checks that the plugin's normal runtime only uses classes its main file loads, since the page-cache drop-in loads some classes for front-end requests only.
 
 = 0.10.0 =
 * AI agents: on WordPress 6.9 and newer the plugin registers three abilities through the WordPress Abilities API — cache status, clearing a whole layer, and clearing one post with its translations and, optionally, its term archives and listing pages. Simple MCP 2.7+ and the WordPress MCP Adapter show them to agents as tools; they check `manage_options` or the right to edit the post. In Simple MCP updated from a version before 2.7.1, enable "Інструменти плагінів і теми" for the role first.

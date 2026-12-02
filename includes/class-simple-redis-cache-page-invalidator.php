@@ -606,7 +606,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 				self::$pending_term_taxonomy_ids = $queued;
 			}
 			if ( ! empty( $config['page']['invalidate_listings_on_post_update'] ) ) {
-				$resources['list'] = array( Simple_Redis_Cache_Page_Capture::LISTING_RESOURCE_ID );
+				$resources['list'] = array( Simple_Redis_Cache_Early_Config::LISTING_RESOURCE_ID );
 			}
 		}
 
@@ -850,7 +850,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 			$resources['term'] = array_keys( self::$pending_term_taxonomy_ids );
 		}
 		if ( self::$pending_listing && ! empty( $config['page']['invalidate_listings_on_post_update'] ) ) {
-			$resources['list'] = array( Simple_Redis_Cache_Page_Capture::LISTING_RESOURCE_ID );
+			$resources['list'] = array( Simple_Redis_Cache_Early_Config::LISTING_RESOURCE_ID );
 		}
 		/* Addresses captured before the update survive the reset below. */
 		$captured_urls = array_keys( self::$pending_cloudflare_urls );

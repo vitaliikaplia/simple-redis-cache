@@ -209,9 +209,8 @@ final class Simple_Redis_Cache_Config {
 	}
 }
 
-final class Simple_Redis_Cache_Page_Capture {
-	public const LISTING_RESOURCE_ID = 1;
-}
+// Simple_Redis_Cache_Page_Capture is deliberately not defined: only the page-cache
+// drop-in loads it, and admin, REST, cron and WP-CLI requests run without it.
 
 final class Simple_Redis_Cache_Redis {
 	/** @var array<string, int[]> */
@@ -282,6 +281,8 @@ final class Simple_Redis_Cache_Cloudflare {
 	}
 }
 
+// Loaded first by the plugin's main file, in every kind of request.
+require_once dirname( __DIR__ ) . '/includes/class-simple-redis-cache-early-config.php';
 require_once dirname( __DIR__ ) . '/includes/class-simple-redis-cache-page-invalidator.php';
 
 $assert = static function ( bool $condition, string $message ): void {

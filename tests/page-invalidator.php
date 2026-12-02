@@ -267,6 +267,8 @@ function get_term_link( object $term ): string {
 	return $GLOBALS['src_test_term_link'] ?? 'https://example.test/term-' . $term->term_taxonomy_id . '/';
 }
 
+// Loaded first by the plugin's main file, in every kind of request.
+require_once dirname( __DIR__ ) . '/includes/class-simple-redis-cache-early-config.php';
 require_once dirname( __DIR__ ) . '/includes/class-simple-redis-cache-page-invalidator.php';
 
 $assert = static function ( bool $condition, string $message ): void {
@@ -444,9 +446,8 @@ final class Simple_Redis_Cache_Purger {
 	}
 }
 
-final class Simple_Redis_Cache_Page_Capture {
-	public const LISTING_RESOURCE_ID = 1;
-}
+// Simple_Redis_Cache_Page_Capture is deliberately not defined: only the page-cache
+// drop-in loads it, and admin, REST, cron and WP-CLI requests run without it.
 
 $listing_post = static function ( string $status ): object {
 	return (object) array( 'ID' => 1, 'post_type' => 'post', 'post_status' => $status );

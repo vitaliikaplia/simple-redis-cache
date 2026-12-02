@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Redis Cache 0.10.0\n"
+"Project-Id-Version: Simple Redis Cache 0.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/simple-redis-cache\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-14T21:11:20+00:00\n"
+"POT-Creation-Date: 2026-12-02T14:28:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: simple-redis-cache\n"
@@ -1346,7 +1346,7 @@ msgid "Redis-only persistent object caching and full-page HTML caching for a sin
 msgstr ""
 
 #: includes/class-simple-redis-cache-github-updater.php:103
-msgid "Version 0.10.0 gives AI agents (Simple MCP, the WordPress MCP Adapter) tools to read the cache status and clear the cache, removes keys of old cache generations from Redis in the background, batches object-cache reads and writes, invalidates pages after post meta changes and removed terms, keeps pages that print a nonce only while it is valid, and requires a signed token for the warming header. Version 0.9.0 can clear the whole cache when content changes: the whole HTML page cache, or the page and the object cache together, and the whole Cloudflare zone, once per request after published content, its terms or the site change. Version 0.8.0 fixes the findings of a code review: changes lost during a Redis outage no longer come back afterwards, a stalled Redis is skipped for 15 seconds, the home page, archives, search and 404 pages are invalidated when content is published, menus, widgets, the theme and updates clear the page cache, 404 and search pages live at most 10 minutes, stored pages are compressed and signed, a copied site gets its own cache namespace, and updates are pinned to one commit."
+msgid "Version 0.11.0 fixes cache invalidation after a post is saved from the editor, the REST API, cron or WP-CLI, which since 0.8.0 stopped with an error whenever listing pages were invalidated too, and the flush-post tool with related pages. Version 0.10.0 gives AI agents (Simple MCP, the WordPress MCP Adapter) tools to read the cache status and clear the cache, removes keys of old cache generations from Redis in the background, batches object-cache reads and writes, invalidates pages after post meta changes and removed terms, keeps pages that print a nonce only while it is valid, and requires a signed token for the warming header. Version 0.9.0 can clear the whole cache when content changes: the whole HTML page cache, or the page and the object cache together, and the whole Cloudflare zone, once per request after published content, its terms or the site change. Version 0.8.0 fixes the findings of a code review: changes lost during a Redis outage no longer come back afterwards, a stalled Redis is skipped for 15 seconds, the home page, archives, search and 404 pages are invalidated when content is published, menus, widgets, the theme and updates clear the page cache, 404 and search pages live at most 10 minutes, stored pages are compressed and signed, a copied site gets its own cache namespace, and updates are pinned to one commit."
 msgstr ""
 
 #. translators: %s: Redis or Cloudflare error.
