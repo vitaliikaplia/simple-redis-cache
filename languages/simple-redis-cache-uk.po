@@ -3,10 +3,10 @@
 # Ukrainian translation of Simple Redis Cache.
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Redis Cache 0.12.0\n"
+"Project-Id-Version: Simple Redis Cache 0.13.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/simple-redis-"
 "cache\n"
-"POT-Creation-Date: 2026-12-02T14:34:12+00:00\n"
+"POT-Creation-Date: 2026-12-07T00:26:10+00:00\n"
 "PO-Revision-Date: 2026-10-30 01:00+0200\n"
 "Last-Translator: Vitalii Kaplia\n"
 "Language-Team: Ukrainian\n"
@@ -145,8 +145,8 @@ msgstr "Також очистити архіви його термінів і с
 
 #: includes/class-simple-redis-cache-abilities.php:168
 #: includes/class-simple-redis-cache-admin.php:1036
-#: includes/class-simple-redis-cache-page-invalidator.php:628
-#: includes/class-simple-redis-cache-page-invalidator.php:885
+#: includes/class-simple-redis-cache-page-invalidator.php:730
+#: includes/class-simple-redis-cache-page-invalidator.php:988
 #: includes/class-simple-redis-cache-plugin.php:614
 #: includes/class-simple-redis-cache-purger.php:43
 #: includes/class-simple-redis-cache-purger.php:73
@@ -1893,69 +1893,39 @@ msgstr ""
 
 #: includes/class-simple-redis-cache-github-updater.php:103
 msgid ""
-"Version 0.12.0 runs the background removal of old cache generations even "
-"where WP-Cron does not run, in short steps at the end of admin and REST "
-"requests, and warns on the Status tab when WP-Cron is not running it. "
-"Version 0.11.0 fixes cache invalidation after a post is saved from the "
-"editor, the REST API, cron or WP-CLI, which since 0.8.0 stopped with an "
-"error whenever listing pages were invalidated too, and the flush-post tool "
-"with related pages. Version 0.10.0 gives AI agents (Simple MCP, the "
-"WordPress MCP Adapter) tools to read the cache status and clear the cache, "
-"removes keys of old cache generations from Redis in the background, batches "
-"object-cache reads and writes, invalidates pages after post meta changes and "
-"removed terms, keeps pages that print a nonce only while it is valid, and "
-"requires a signed token for the warming header. Version 0.9.0 can clear the "
-"whole cache when content changes: the whole HTML page cache, or the page and "
-"the object cache together, and the whole Cloudflare zone, once per request "
-"after published content, its terms or the site change. Version 0.8.0 fixes "
-"the findings of a code review: changes lost during a Redis outage no longer "
-"come back afterwards, a stalled Redis is skipped for 15 seconds, the home "
-"page, archives, search and 404 pages are invalidated when content is "
-"published, menus, widgets, the theme and updates clear the page cache, 404 "
-"and search pages live at most 10 minutes, stored pages are compressed and "
-"signed, a copied site gets its own cache namespace, and updates are pinned "
-"to one commit."
+"Version 0.13.0 drops the cached 404 pages when Simple SEO adds, changes or "
+"deletes a redirect, so the redirect answers at once, and clears the "
+"redirected addresses at Cloudflare when it purges on content updates."
 msgstr ""
-"Версія 0.12.0 запускає фонове видалення старих поколінь кешу навіть там, де "
-"не працює WP-Cron, — короткими кроками наприкінці запитів в адмінці та REST, "
-"— і попереджає на вкладці «Стан», коли WP-Cron його не виконує. Версія "
-"0.11.0 виправляє очищення кешу після збереження запису з редактора, REST "
-"API, cron чи WP-CLI, яке з 0.8.0 зупинялося з помилкою, щойно разом зі "
-"сторінкою мали очищуватися й сторінки-списки, а також інструмент flush-post "
-"зі сторінками-списками. Версія 0.10.0 дає ШІ-агентам (Simple MCP, WordPress "
-"MCP Adapter) інструменти, щоб дізнатися стан кешу й очистити його, фоново "
-"видаляє з Redis ключі старих поколінь кешу, об'єднує читання й запис "
-"об'єктного кешу в пакети, інвалідує сторінки після зміни полів запису й "
-"зняття термінів, тримає сторінки з nonce у кеші лише доки він дійсний і "
-"вимагає підписаного токена для заголовка прогріву. Версія 0.9.0 уміє очищати "
-"весь кеш при зміні контенту: увесь HTML-кеш сторінок або разом із ним "
-"об'єктний кеш, а також усю зону Cloudflare — раз за запит після змін "
-"опублікованого контенту, його термів чи сайту. Версія 0.8.0 виправляє "
-"знахідки рев'ю коду: зміни, втрачені під час збою Redis, більше не "
-"повертаються після нього, завислий Redis пропускається на 15 секунд, "
-"головна, архіви, пошук і сторінки 404 інвалідуються при публікації контенту, "
-"меню, віджети, тема й оновлення очищають кеш сторінок, сторінки 404 і пошуку "
-"живуть щонайбільше 10 хвилин, збережені сторінки стискаються й підписуються, "
-"копія сайту отримує власний простір імен кешу, а оновлення прив'язані до "
-"одного коміту."
+"Версія 0.13.0 прибирає закешовані сторінки 404, коли Simple SEO додає, "
+"змінює чи видаляє редирект, тож редирект відповідає одразу, і очищає ці "
+"адреси в Cloudflare, якщо його очищення при оновленні записів увімкнено."
 
 #. translators: %s: Redis or Cloudflare error.
-#: includes/class-simple-redis-cache-page-invalidator.php:470
+#: includes/class-simple-redis-cache-page-invalidator.php:475
 #, php-format
 msgid "The site changed, but the HTML page cache could not be cleared: %s"
 msgstr "Сайт змінився, але кеш HTML-сторінок не вдалося очистити: %s"
 
 #. translators: %s: Redis or Cloudflare error.
-#: includes/class-simple-redis-cache-page-invalidator.php:525
+#: includes/class-simple-redis-cache-page-invalidator.php:539
+#, php-format
+msgid ""
+"The redirects changed, but the cached 404 pages could not be cleared: %s"
+msgstr ""
+"Редиректи змінилися, але закешовані сторінки 404 не вдалося очистити: %s"
+
+#. translators: %s: Redis or Cloudflare error.
+#: includes/class-simple-redis-cache-page-invalidator.php:627
 #, php-format
 msgid "The content changed, but the cache could not be cleared: %s"
 msgstr "Контент змінився, але кеш очистити не вдалося: %s"
 
-#: includes/class-simple-redis-cache-page-invalidator.php:558
+#: includes/class-simple-redis-cache-page-invalidator.php:660
 msgid "No post, page or other entry has this ID."
 msgstr "Немає запису, сторінки чи іншого запису з таким ID."
 
-#: includes/class-simple-redis-cache-page-invalidator.php:563
+#: includes/class-simple-redis-cache-page-invalidator.php:665
 msgid ""
 "Entries of this type have no public page of their own, so none of it is "
 "cached."
@@ -1963,11 +1933,11 @@ msgstr ""
 "Записи цього типу не мають власної публічної сторінки, тож нічого з них не "
 "кешується."
 
-#: includes/class-simple-redis-cache-page-invalidator.php:571
+#: includes/class-simple-redis-cache-page-invalidator.php:673
 msgid "This entry is not published, so none of its pages is cached."
 msgstr "Цей запис не опубліковано, тож жодна з його сторінок не кешується."
 
-#: includes/class-simple-redis-cache-page-invalidator.php:576
+#: includes/class-simple-redis-cache-page-invalidator.php:678
 #: includes/class-simple-redis-cache-purger.php:29
 msgid ""
 "These cache settings were copied from another site. Open any wp-admin page "
@@ -1978,7 +1948,7 @@ msgstr ""
 "wp-admin як адміністратор, щоб Simple Redis Cache виділив цьому сайту "
 "власний простір імен кешу, і спробуйте ще раз."
 
-#: includes/class-simple-redis-cache-page-invalidator.php:582
+#: includes/class-simple-redis-cache-page-invalidator.php:684
 msgid ""
 "Neither the HTML page cache nor Cloudflare purging on post updates is "
 "enabled, so no page of this post is cached here."
@@ -1986,7 +1956,7 @@ msgstr ""
 "Не ввімкнено ні кеш HTML-сторінок, ні очищення Cloudflare при оновленні "
 "записів, тож жодна сторінка цього запису тут не кешується."
 
-#: includes/class-simple-redis-cache-page-invalidator.php:585
+#: includes/class-simple-redis-cache-page-invalidator.php:687
 msgid ""
 "Cached pages are not tied to their posts on this site (\"Clear a page's "
 "cache when it is updated\" is off on the HTML Page Cache tab), so one post "
@@ -1998,27 +1968,27 @@ msgstr ""
 "кеш сторінок."
 
 #. translators: %s: Redis connection or command error.
-#: includes/class-simple-redis-cache-page-invalidator.php:627
+#: includes/class-simple-redis-cache-page-invalidator.php:729
 #, php-format
 msgid "Could not clear the cached pages of this post: %s"
 msgstr "Не вдалося очистити закешовані сторінки цього запису: %s"
 
 #. translators: %s: Cloudflare API error.
-#: includes/class-simple-redis-cache-page-invalidator.php:799
-#: includes/class-simple-redis-cache-page-invalidator.php:939
+#: includes/class-simple-redis-cache-page-invalidator.php:901
+#: includes/class-simple-redis-cache-page-invalidator.php:1043
 #, php-format
 msgid "Could not clear the Cloudflare cache for the updated content: %s"
 msgstr "Не вдалося очистити кеш Cloudflare для оновленого контенту: %s"
 
 #. translators: %s: Redis connection or command error.
-#: includes/class-simple-redis-cache-page-invalidator.php:884
+#: includes/class-simple-redis-cache-page-invalidator.php:987
 #, php-format
 msgid "Could not invalidate page cache related to the updated post: %s"
 msgstr ""
 "Не вдалося інвалідувати кеш сторінок, пов'язаний з оновленим записом: %s"
 
 #. translators: %d: number of URLs left on the CDN.
-#: includes/class-simple-redis-cache-page-invalidator.php:927
+#: includes/class-simple-redis-cache-page-invalidator.php:1031
 #, php-format
 msgid ""
 "This update touched more URLs than one Cloudflare purge can carry, so %d of "
@@ -2290,3 +2260,52 @@ msgstr "Згенерований URL не є дійсним URL цього са�
 #, php-format
 msgid "The frontend returned HTTP %d."
 msgstr "Фронтенд повернув HTTP %d."
+
+#~ msgid ""
+#~ "Version 0.12.0 runs the background removal of old cache generations even "
+#~ "where WP-Cron does not run, in short steps at the end of admin and REST "
+#~ "requests, and warns on the Status tab when WP-Cron is not running it. "
+#~ "Version 0.11.0 fixes cache invalidation after a post is saved from the "
+#~ "editor, the REST API, cron or WP-CLI, which since 0.8.0 stopped with an "
+#~ "error whenever listing pages were invalidated too, and the flush-post "
+#~ "tool with related pages. Version 0.10.0 gives AI agents (Simple MCP, the "
+#~ "WordPress MCP Adapter) tools to read the cache status and clear the "
+#~ "cache, removes keys of old cache generations from Redis in the "
+#~ "background, batches object-cache reads and writes, invalidates pages "
+#~ "after post meta changes and removed terms, keeps pages that print a nonce "
+#~ "only while it is valid, and requires a signed token for the warming "
+#~ "header. Version 0.9.0 can clear the whole cache when content changes: the "
+#~ "whole HTML page cache, or the page and the object cache together, and the "
+#~ "whole Cloudflare zone, once per request after published content, its "
+#~ "terms or the site change. Version 0.8.0 fixes the findings of a code "
+#~ "review: changes lost during a Redis outage no longer come back "
+#~ "afterwards, a stalled Redis is skipped for 15 seconds, the home page, "
+#~ "archives, search and 404 pages are invalidated when content is published, "
+#~ "menus, widgets, the theme and updates clear the page cache, 404 and "
+#~ "search pages live at most 10 minutes, stored pages are compressed and "
+#~ "signed, a copied site gets its own cache namespace, and updates are "
+#~ "pinned to one commit."
+#~ msgstr ""
+#~ "Версія 0.12.0 запускає фонове видалення старих поколінь кешу навіть там, "
+#~ "де не працює WP-Cron, — короткими кроками наприкінці запитів в адмінці та "
+#~ "REST, — і попереджає на вкладці «Стан», коли WP-Cron його не виконує. "
+#~ "Версія 0.11.0 виправляє очищення кешу після збереження запису з "
+#~ "редактора, REST API, cron чи WP-CLI, яке з 0.8.0 зупинялося з помилкою, "
+#~ "щойно разом зі сторінкою мали очищуватися й сторінки-списки, а також "
+#~ "інструмент flush-post зі сторінками-списками. Версія 0.10.0 дає ШІ-"
+#~ "агентам (Simple MCP, WordPress MCP Adapter) інструменти, щоб дізнатися "
+#~ "стан кешу й очистити його, фоново видаляє з Redis ключі старих поколінь "
+#~ "кешу, об'єднує читання й запис об'єктного кешу в пакети, інвалідує "
+#~ "сторінки після зміни полів запису й зняття термінів, тримає сторінки з "
+#~ "nonce у кеші лише доки він дійсний і вимагає підписаного токена для "
+#~ "заголовка прогріву. Версія 0.9.0 уміє очищати весь кеш при зміні "
+#~ "контенту: увесь HTML-кеш сторінок або разом із ним об'єктний кеш, а також "
+#~ "усю зону Cloudflare — раз за запит після змін опублікованого контенту, "
+#~ "його термів чи сайту. Версія 0.8.0 виправляє знахідки рев'ю коду: зміни, "
+#~ "втрачені під час збою Redis, більше не повертаються після нього, завислий "
+#~ "Redis пропускається на 15 секунд, головна, архіви, пошук і сторінки 404 "
+#~ "інвалідуються при публікації контенту, меню, віджети, тема й оновлення "
+#~ "очищають кеш сторінок, сторінки 404 і пошуку живуть щонайбільше 10 "
+#~ "хвилин, збережені сторінки стискаються й підписуються, копія сайту "
+#~ "отримує власний простір імен кешу, а оновлення прив'язані до одного "
+#~ "коміту."

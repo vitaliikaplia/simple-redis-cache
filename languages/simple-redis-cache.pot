@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Redis Cache 0.12.0\n"
+"Project-Id-Version: Simple Redis Cache 0.13.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/simple-redis-cache\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T14:34:12+00:00\n"
+"POT-Creation-Date: 2026-12-07T00:26:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: simple-redis-cache\n"
@@ -79,8 +79,8 @@ msgstr ""
 
 #: includes/class-simple-redis-cache-abilities.php:168
 #: includes/class-simple-redis-cache-admin.php:1036
-#: includes/class-simple-redis-cache-page-invalidator.php:628
-#: includes/class-simple-redis-cache-page-invalidator.php:885
+#: includes/class-simple-redis-cache-page-invalidator.php:730
+#: includes/class-simple-redis-cache-page-invalidator.php:988
 #: includes/class-simple-redis-cache-plugin.php:614
 #: includes/class-simple-redis-cache-purger.php:43
 #: includes/class-simple-redis-cache-purger.php:73
@@ -1356,67 +1356,73 @@ msgid "Redis-only persistent object caching and full-page HTML caching for a sin
 msgstr ""
 
 #: includes/class-simple-redis-cache-github-updater.php:103
-msgid "Version 0.12.0 runs the background removal of old cache generations even where WP-Cron does not run, in short steps at the end of admin and REST requests, and warns on the Status tab when WP-Cron is not running it. Version 0.11.0 fixes cache invalidation after a post is saved from the editor, the REST API, cron or WP-CLI, which since 0.8.0 stopped with an error whenever listing pages were invalidated too, and the flush-post tool with related pages. Version 0.10.0 gives AI agents (Simple MCP, the WordPress MCP Adapter) tools to read the cache status and clear the cache, removes keys of old cache generations from Redis in the background, batches object-cache reads and writes, invalidates pages after post meta changes and removed terms, keeps pages that print a nonce only while it is valid, and requires a signed token for the warming header. Version 0.9.0 can clear the whole cache when content changes: the whole HTML page cache, or the page and the object cache together, and the whole Cloudflare zone, once per request after published content, its terms or the site change. Version 0.8.0 fixes the findings of a code review: changes lost during a Redis outage no longer come back afterwards, a stalled Redis is skipped for 15 seconds, the home page, archives, search and 404 pages are invalidated when content is published, menus, widgets, the theme and updates clear the page cache, 404 and search pages live at most 10 minutes, stored pages are compressed and signed, a copied site gets its own cache namespace, and updates are pinned to one commit."
+msgid "Version 0.13.0 drops the cached 404 pages when Simple SEO adds, changes or deletes a redirect, so the redirect answers at once, and clears the redirected addresses at Cloudflare when it purges on content updates."
 msgstr ""
 
 #. translators: %s: Redis or Cloudflare error.
-#: includes/class-simple-redis-cache-page-invalidator.php:470
+#: includes/class-simple-redis-cache-page-invalidator.php:475
 #, php-format
 msgid "The site changed, but the HTML page cache could not be cleared: %s"
 msgstr ""
 
 #. translators: %s: Redis or Cloudflare error.
-#: includes/class-simple-redis-cache-page-invalidator.php:525
+#: includes/class-simple-redis-cache-page-invalidator.php:539
+#, php-format
+msgid "The redirects changed, but the cached 404 pages could not be cleared: %s"
+msgstr ""
+
+#. translators: %s: Redis or Cloudflare error.
+#: includes/class-simple-redis-cache-page-invalidator.php:627
 #, php-format
 msgid "The content changed, but the cache could not be cleared: %s"
 msgstr ""
 
-#: includes/class-simple-redis-cache-page-invalidator.php:558
+#: includes/class-simple-redis-cache-page-invalidator.php:660
 msgid "No post, page or other entry has this ID."
 msgstr ""
 
-#: includes/class-simple-redis-cache-page-invalidator.php:563
+#: includes/class-simple-redis-cache-page-invalidator.php:665
 msgid "Entries of this type have no public page of their own, so none of it is cached."
 msgstr ""
 
-#: includes/class-simple-redis-cache-page-invalidator.php:571
+#: includes/class-simple-redis-cache-page-invalidator.php:673
 msgid "This entry is not published, so none of its pages is cached."
 msgstr ""
 
-#: includes/class-simple-redis-cache-page-invalidator.php:576
+#: includes/class-simple-redis-cache-page-invalidator.php:678
 #: includes/class-simple-redis-cache-purger.php:29
 msgid "These cache settings were copied from another site. Open any wp-admin page as an administrator so Simple Redis Cache can give this site its own cache namespace, then try again."
 msgstr ""
 
-#: includes/class-simple-redis-cache-page-invalidator.php:582
+#: includes/class-simple-redis-cache-page-invalidator.php:684
 msgid "Neither the HTML page cache nor Cloudflare purging on post updates is enabled, so no page of this post is cached here."
 msgstr ""
 
-#: includes/class-simple-redis-cache-page-invalidator.php:585
+#: includes/class-simple-redis-cache-page-invalidator.php:687
 msgid "Cached pages are not tied to their posts on this site (\"Clear a page's cache when it is updated\" is off on the HTML Page Cache tab), so one post cannot be cleared on its own. Clear the whole page cache instead."
 msgstr ""
 
 #. translators: %s: Redis connection or command error.
-#: includes/class-simple-redis-cache-page-invalidator.php:627
+#: includes/class-simple-redis-cache-page-invalidator.php:729
 #, php-format
 msgid "Could not clear the cached pages of this post: %s"
 msgstr ""
 
 #. translators: %s: Cloudflare API error.
-#: includes/class-simple-redis-cache-page-invalidator.php:799
-#: includes/class-simple-redis-cache-page-invalidator.php:939
+#: includes/class-simple-redis-cache-page-invalidator.php:901
+#: includes/class-simple-redis-cache-page-invalidator.php:1043
 #, php-format
 msgid "Could not clear the Cloudflare cache for the updated content: %s"
 msgstr ""
 
 #. translators: %s: Redis connection or command error.
-#: includes/class-simple-redis-cache-page-invalidator.php:884
+#: includes/class-simple-redis-cache-page-invalidator.php:987
 #, php-format
 msgid "Could not invalidate page cache related to the updated post: %s"
 msgstr ""
 
 #. translators: %d: number of URLs left on the CDN.
-#: includes/class-simple-redis-cache-page-invalidator.php:927
+#: includes/class-simple-redis-cache-page-invalidator.php:1031
 #, php-format
 msgid "This update touched more URLs than one Cloudflare purge can carry, so %d of them were left on the CDN. Use Clear Cloudflare cache to clear the whole zone."
 msgstr ""

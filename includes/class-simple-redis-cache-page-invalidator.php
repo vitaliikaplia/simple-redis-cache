@@ -25,8 +25,12 @@ final class Simple_Redis_Cache_Page_Invalidator {
 	private static array $pending_post_types = array();
 	/** @var array<string, true> Term archive addresses captured before a rename or deletion. */
 	private static array $pending_cloudflare_term_urls = array();
+	/** @var array<string, true> Addresses whose Simple SEO redirect changed, for the edge. */
+	private static array $pending_redirect_urls = array();
 	private static bool $shutdown_scheduled = false;
 	private static bool $site_purge_scheduled = false;
+	/** Whether the page cache waits for shutdown to drop 404s that a changed redirect answers now. */
+	private static bool $redirect_purge_scheduled = false;
 	/** Whether a whole-cache purge for changed content waits for shutdown. */
 	private static bool $content_purge_scheduled = false;
 	/** Whether this request already cleared everything for changed content. */
@@ -139,6 +143,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 		add_action( 'upgrader_overwrote_package', array( self::class, 'site_changed' ) );
 		add_action( 'updated_option', array( self::class, 'option_updated' ) );
 		add_action( 'acf/save_post', array( self::class, 'acf_saved' ) );
+		add_action( 'simple_seo_redirects_changed', array( self::class, 'redirects_changed' ) );
 	}
 
 	/**
@@ -473,6 +478,103 @@ final class Simple_Redis_Cache_Page_Invalidator {
 				'warning'
 			);
 		}
+	}
+
+	/**
+	 * Simple SEO added, changed or deleted redirects of these addresses. Its
+	 * redirects answer only addresses WordPress finds nothing at, so what a
+	 * visitor got there before is a 404 — cached only with cache_404 on — that
+	 * the drop-in would keep serving instead of the redirect. Cached 404s share
+	 * the listing token: with listing invalidation on, that token changes (the
+	 * home page and archives go with it); otherwise nothing ties a 404 to
+	 * anything, and the whole HTML page cache is cleared once at the end of the
+	 * request. Cloudflare gets the exact addresses when it purges on post
+	 * updates; a rule for everything under a path has none to give.
+	 *
+	 * @param mixed $sources The rules' addresses: paths from the root of the host,
+	 *                       lowercase, without the trailing slash; "/path/*" for
+	 *                       everything under a path.
+	 */
+	public static function redirects_changed( mixed $sources = array() ): void {
+		$config = Simple_Redis_Cache_Config::get();
+		if ( empty( $config['page']['enabled'] ) || empty( $config['page']['cache_404'] ) || Simple_Redis_Cache_Config::is_foreign( $config ) ) {
+			return;
+		}
+
+		// For the edge, which gets them only when Cloudflare purges on post updates.
+		foreach ( self::redirect_urls( is_array( $sources ) ? $sources : array() ) as $url ) {
+			self::$pending_redirect_urls[ $url ] = true;
+		}
+
+		if ( ! empty( $config['page']['invalidate_listings_on_post_update'] ) ) {
+			self::queue_listing( '', $config );
+			return;
+		}
+		if ( ! self::$redirect_purge_scheduled ) {
+			self::$redirect_purge_scheduled = true;
+			add_action( 'shutdown', array( self::class, 'flush_redirects_change' ), PHP_INT_MAX );
+		}
+	}
+
+	/**
+	 * Clear the whole HTML page cache once for changed redirects, then their
+	 * addresses at the edge unless the zone went with it.
+	 */
+	public static function flush_redirects_change(): void {
+		self::$redirect_purge_scheduled = false;
+		$urls                        = array_keys( self::$pending_redirect_urls );
+		self::$pending_redirect_urls = array();
+
+		$config = Simple_Redis_Cache_Config::get();
+		// A whole-cache purge of this request drops the 404s too.
+		if ( self::$content_purged || ( self::$content_purge_scheduled && 'off' !== self::content_purge_scope( $config ) ) ) {
+			return;
+		}
+
+		$result = Simple_Redis_Cache_Purger::purge( 'page', 'purge_on_content_change' );
+		if ( is_wp_error( $result ) ) {
+			Simple_Redis_Cache_Admin::queue_notice(
+				sprintf(
+					/* translators: %s: Redis or Cloudflare error. */
+					__( 'The redirects changed, but the cached 404 pages could not be cleared: %s', 'simple-redis-cache' ),
+					implode( ' ', $result->get_error_messages() )
+				),
+				'warning'
+			);
+			return;
+		}
+		if ( ! array_key_exists( 'cloudflare', $result ) && ! empty( $urls ) ) {
+			self::purge_cloudflare_urls( array(), array(), array(), $config, array(), $urls );
+		}
+	}
+
+	/**
+	 * The addresses of redirect sources as visitors request them: with and
+	 * without the trailing slash, each segment encoded. A rule for everything
+	 * under a path, or one with a query string, has no single address.
+	 *
+	 * @param array<mixed> $sources
+	 * @return string[]
+	 */
+	private static function redirect_urls( array $sources ): array {
+		$home = wp_parse_url( home_url( '/' ) );
+		if ( ! is_array( $home ) || empty( $home['host'] ) ) {
+			return array();
+		}
+		$origin = ( $home['scheme'] ?? 'https' ) . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+
+		$urls = array();
+		foreach ( $sources as $source ) {
+			$path = trim( is_string( $source ) ? $source : '', '/' );
+			if ( '' === $path || str_ends_with( $path, '*' ) || str_contains( $path, '?' ) ) {
+				continue;
+			}
+			$path   = $origin . '/' . implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) );
+			$urls[] = $path;
+			$urls[] = $path . '/';
+		}
+
+		return $urls;
 	}
 
 	/**
@@ -858,6 +960,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 			$captured_terms = array_keys( self::$pending_cloudflare_term_urls );
 		}
 		$post_types    = array_keys( self::$pending_post_types );
+		$redirect_urls = array_keys( self::$pending_redirect_urls );
 		self::reset_pending();
 
 		if ( empty( $resources['post'] ) && empty( $resources['term'] ) && empty( $resources['list'] ) ) {
@@ -874,7 +977,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 		 * s-maxage.
 		 */
 		if ( false !== $bumped ) {
-			self::purge_cloudflare_urls( $resources, $captured_urls, $post_types, $config, $captured_terms ?? array() );
+			self::purge_cloudflare_urls( $resources, $captured_urls, $post_types, $config, $captured_terms ?? array(), $redirect_urls );
 			return;
 		}
 
@@ -902,8 +1005,9 @@ final class Simple_Redis_Cache_Page_Invalidator {
 	 * @param string[]                                   $post_types    Types of the changed posts.
 	 * @param array<string, mixed>                       $config
 	 * @param string[]                                   $term_urls     Term addresses seen before a rename or deletion.
+	 * @param string[]                                   $redirect_urls Addresses whose Simple SEO redirect changed.
 	 */
-	private static function purge_cloudflare_urls( array $resources, array $captured_urls, array $post_types, array $config, array $term_urls = array() ): void {
+	private static function purge_cloudflare_urls( array $resources, array $captured_urls, array $post_types, array $config, array $term_urls = array(), array $redirect_urls = array() ): void {
 		// The whole zone, when asked for, makes the exact addresses unnecessary.
 		if ( Simple_Redis_Cache_Cloudflare::should_purge_for( 'purge_on_content_change', $config ) ) {
 			self::purge_zone( $config );
@@ -913,7 +1017,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 			return;
 		}
 
-		$urls = self::cloudflare_urls( $resources, $captured_urls, $post_types, $term_urls );
+		$urls = self::cloudflare_urls( $resources, $captured_urls, $post_types, $term_urls, $redirect_urls );
 		if ( empty( $urls ) ) {
 			return;
 		}
@@ -950,9 +1054,10 @@ final class Simple_Redis_Cache_Page_Invalidator {
 	 * @param string[]                                   $captured_urls Addresses seen before the update.
 	 * @param string[]                                   $post_types    Types of the changed posts.
 	 * @param string[]                                   $term_urls     Term addresses seen before a rename or deletion.
+	 * @param string[]                                   $redirect_urls Addresses whose Simple SEO redirect changed.
 	 * @return string[]
 	 */
-	private static function cloudflare_urls( array $resources, array $captured_urls, array $post_types, array $term_urls = array() ): array {
+	private static function cloudflare_urls( array $resources, array $captured_urls, array $post_types, array $term_urls = array(), array $redirect_urls = array() ): array {
 		/*
 		 * The pre-update addresses belong to posts, so they only apply when singular
 		 * invalidation is the thing that ran. With only taxonomy invalidation enabled
@@ -982,7 +1087,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 			$urls = array_merge( $urls, self::listing_urls( $post_types ) );
 		}
 
-		return array_merge( $urls, $term_urls );
+		return array_merge( $urls, $term_urls, $redirect_urls );
 	}
 
 	/**
@@ -1278,6 +1383,7 @@ final class Simple_Redis_Cache_Page_Invalidator {
 		self::$pending_listing           = false;
 		self::$pending_post_types        = array();
 		self::$pending_cloudflare_term_urls = array();
+		self::$pending_redirect_urls        = array();
 		self::$meta_changed_post_ids        = array();
 	}
 
